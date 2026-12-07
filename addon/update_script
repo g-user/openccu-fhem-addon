@@ -96,6 +96,12 @@ cp "$PAYLOAD/rc.d/$ADDON_NAME" "$RCD_DIR/$ADDON_NAME" && chmod 755 "$RCD_DIR/$AD
 mkdir -p "$WWW_DIR"
 cp -a "$PAYLOAD/www/." "$WWW_DIR/"
 
+if "$ADDON_DIR/bin/fhem-firewall" enable >>"$LOGFILE" 2>&1; then
+  log "OpenCCU-Firewall: Port 1883 fuer MQTT freigegeben."
+else
+  log "WARNUNG: Firewall-Freigabe fuer Port 1883 fehlgeschlagen; Details: $LOGFILE"
+fi
+
 sync
 log "Installation abgeschlossen. FHEM startet nach dem Neustart der CCU (Port 8083)."
 exit 0

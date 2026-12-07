@@ -1,0 +1,46 @@
+#!/bin/sh
+
+ADDON_DIR=/usr/local/addons/fhem
+MARKER=$ADDON_DIR/firewall-mqtt-port-added
+
+[ -x /bin/tclsh ] && [ -f /lib/libfirewall.tcl ] || exit 1
+
+case "$1" in
+  enable)
+    /bin/tclsh <<'TCL'
+source /lib/libfirewall.tcl
+Firewall_loadConfiguration
+set port 1883
+set marker /usr/local/addons/fhem/firewall-mqtt-port-added
+if {[lsearch -exact $Firewall_USER_PORTS $port] < 0} {
+  lappend Firewall_USER_PORTS $port
+  Firewall_saveConfiguration
+  set markerFile [open $marker w]
+  puts $markerFile $port
+  close $markerFile
+}
+Firewall_configureFirewall
+TCL
+    ;;
+  disable)
+    [ -f "$MARKER" ] || exit 0
+    /bin/tclsh <<'TCL'
+source /lib/libfirewall.tcl
+Firewall_loadConfiguration
+set port 1883
+set index [lsearch -exact $Firewall_USER_PORTS $port]
+if {$index >= 0} {
+  set Firewall_USER_PORTS [lreplace $Firewall_USER_PORTS $index $index]
+  Firewall_saveConfiguration
+}
+Firewall_configureFirewall
+TCL
+    result=$?
+    [ "$result" -eq 0 ] && rm -f "$MARKER"
+    exit "$result"
+    ;;
+  *)
+    echo "Usage: $0 {enable|disable}" >&2
+    exit 2
+    ;;
+esac

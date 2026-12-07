@@ -19,6 +19,9 @@ attr WEB editConfig 1
 # Telnet nur lokal (fuer /usr/local/addons/fhem/bin/fhemcmd)
 define telnetPort telnet 7072
 
+# MQTT-Server fuer Clients im lokalen Netzwerk (Port 1883)
+define mqttServer MQTT2_SERVER 1883 global
+
 define Logfile FileLog ./log/fhem-%Y-%m.log fakelog
 define autocreate autocreate
 attr autocreate filelog ./log/%NAME-%Y.log

@@ -79,6 +79,20 @@ Mit `RUN_TESTS=1` laufen zusätzlich die Perl- und CPAN-Testsuites. Das dauert d
 4. Ist die Seite nicht erreichbar: **Systemsteuerung → Firewall konfigurieren** öffnen und
    unter „Port-Freigabe“ den Port `8083` eintragen.
 
+Der MQTT-Server `mqttServer` (`MQTT2_SERVER`) läuft standardmäßig auf Port `1883`. Bei der
+Installation trägt das Add-on den Port in OpenCCUs persistente Firewall-Konfiguration ein.
+Die Freigabe wird bei der Deinstallation wieder entfernt, sofern sie zuvor nicht bereits
+vorhanden war. Der Listener ist standardmäßig unverschlüsselt und ohne Zugangsdaten
+konfiguriert: **Port 1883 nicht aus dem Internet erreichbar machen.**
+
+Bei einer bereits bestehenden Installation bleibt die vorhandene `fhem.cfg` bei Updates
+unverändert. Um den MQTT-Server dort zu aktivieren, diese Zeile in `fhem.cfg` ergänzen und
+FHEM neu starten:
+
+```
+define mqttServer MQTT2_SERVER 1883 global
+```
+
 Das Installationsprotokoll liegt in `/usr/local/addons/fhem-install.log`.
 
 ### Erste Schritte

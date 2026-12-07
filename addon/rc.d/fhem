@@ -66,6 +66,9 @@ info() {
 
 uninstall() {
   stop
+  if [ -x "$ADDON_DIR/bin/fhem-firewall" ]; then
+    "$ADDON_DIR/bin/fhem-firewall" disable || echo "WARNUNG: MQTT-Firewall-Freigabe konnte nicht entfernt werden."
+  fi
   # Sicherung der wichtigsten FHEM-Dateien vor dem Loeschen
   if [ -d "$FHEM_HOME" ]; then
     BK=/usr/local/fhem-backup-$(date +%Y%m%d-%H%M%S).tar.gz
