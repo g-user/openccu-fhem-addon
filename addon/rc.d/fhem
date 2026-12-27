@@ -57,7 +57,7 @@ info() {
   VER=$(cat "$ADDON_DIR/VERSION" 2>/dev/null)
   echo "Info: <b>FHEM</b> - Perl-Server f&uuml;r Hausautomation<br>"
   echo "Info: Weboberfl&auml;che: <a href=\"/addons/fhem/\" target=\"_blank\">http://&lt;CCU-IP&gt;:8083/fhem</a><br>"
-  echo "Info: Enth&auml;lt eigene Perl-Laufzeit inkl. XML::Parser, RPC::XML, Net::SSLeay, IO::Socket::SSL, Device::SerialPort"
+  echo "Info: Enth&auml;lt eigene Perl-Laufzeit inkl. XML::Parser, RPC::XML, Net::SSLeay, IO::Socket::SSL, Device::SerialPort, JSON, Digest::CRC"
   echo "Name: FHEM"
   echo "Version: $VER"
   echo "Operations: uninstall restart"

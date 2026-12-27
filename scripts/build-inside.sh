@@ -177,12 +177,14 @@ SMOKE='
 use strict; use warnings;
 use XML::Parser; use RPC::XML; use RPC::XML::Client; use RPC::XML::Server;
 use Net::SSLeay; use IO::Socket::SSL; use Device::SerialPort; use JSON;
+use Digest::CRC;
 XML::Parser->new(Style => "Tree")->parse("<a><b>1</b></a>");
 RPC::XML::request->new("system.listMethods")->as_string =~ /methodCall/ or die "RPC::XML defekt\n";
 IO::Socket::SSL::SSL_Context->new(SSL_verify_mode => 0) or die "SSL: $IO::Socket::SSL::SSL_ERROR\n";
-printf "Perl %vd | %s | Net::SSLeay %s | IO::Socket::SSL %s | XML::Parser %s | RPC::XML %s | Device::SerialPort %s | JSON %s\n",
+Digest::CRC::crc32("123456789") == 0xcbf43926 or die "Digest::CRC defekt\n";
+printf "Perl %vd | %s | Net::SSLeay %s | IO::Socket::SSL %s | XML::Parser %s | RPC::XML %s | Device::SerialPort %s | JSON %s | Digest::CRC %s\n",
   $^V, Net::SSLeay::SSLeay_version(0), $Net::SSLeay::VERSION, $IO::Socket::SSL::VERSION,
-  $XML::Parser::VERSION, $RPC::XML::VERSION, $Device::SerialPort::VERSION, $JSON::VERSION;
+  $XML::Parser::VERSION, $RPC::XML::VERSION, $Device::SerialPort::VERSION, $JSON::VERSION, $Digest::CRC::VERSION;
 '
 MODULE_REPORT=$(env -i PATH=/usr/bin:/bin "$PERL" -e "$SMOKE") || die "Rauchtest fehlgeschlagen"
 echo "  $MODULE_REPORT"

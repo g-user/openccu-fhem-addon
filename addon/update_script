@@ -65,7 +65,7 @@ fi
 
 log "Teste Perl-Laufzeit ..."
 if ! "$ADDON_DIR/perl/bin/perl" -MXML::Parser -MRPC::XML -MRPC::XML::Server -MNet::SSLeay \
-      -MIO::Socket::SSL -MDevice::SerialPort -MJSON \
+      -MIO::Socket::SSL -MDevice::SerialPort -MJSON -MDigest::CRC \
       -e 'printf "Perl %vd OK, %s\n", $^V, Net::SSLeay::SSLeay_version(0)' >>"$LOGFILE" 2>&1; then
   rollback_perl
   die "Die Perl-Laufzeit laeuft auf diesem System nicht (Details: $LOGFILE). Passt die glibc? $(grep Benoetigt "$PAYLOAD/BUILDINFO" 2>/dev/null)"

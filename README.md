@@ -12,6 +12,7 @@ Enthaltene Perl-Module (zusätzlich zu den Perl-Kernmodulen):
 | Net::SSLeay + IO::Socket::SSL | HTTPS/TLS (inklusive gebündeltem OpenSSL 3) |
 | Device::SerialPort | serielle Geräte (CUL, Zigbee-Sticks usw.) |
 | JSON | wird von sehr vielen FHEM-Modulen benötigt (zusätzlich zur Anforderung) |
+| Digest::CRC | CRC-Prüfsummen (CRC-8/16/32 usw.), z. B. für Geräteprotokolle |
 
 Die Abhängigkeiten von RPC::XML (unter anderem LWP, HTTP::Daemon) sind ebenfalls enthalten.
 
