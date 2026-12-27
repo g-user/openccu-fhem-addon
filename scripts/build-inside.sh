@@ -202,6 +202,21 @@ tar -xzf "$CACHE_DIR/$FHEM_TGZ" --strip-components=1 -C "$PAY/fhem-dist"
 [ -f "$PAY/fhem-dist/fhem.pl" ] || die "fhem.pl nicht im FHEM-Archiv gefunden"
 rm -f "$PAY/fhem-dist/fhem.cfg"   # wird durch die OpenCCU-taugliche Vorlage ersetzt
 
+# SIGNALduinoAdv (Ralf9) in die FHEM-Vorlage uebernehmen. Sein 14_SD_WS.pm ersetzt
+# dabei das FHEM-Standardmodul. update_script nutzt $SDADV fuer bestehende Installationen.
+log "Lade SIGNALduinoAdv (${SIGNALDUINOADV_COMMIT:0:7})"
+SDADV="$PAY/signalduinoadv"
+mkdir -p "$SDADV/FHEM/lib"
+for f in FHEM/00_SIGNALduinoAdv.pm FHEM/lib/signalduino_protocols.pm FHEM/14_SD_WS.pm LICENSE; do
+  c="$CACHE_DIR/signalduinoadv-$SIGNALDUINOADV_COMMIT-$(basename "$f")"
+  fetch "https://raw.githubusercontent.com/Ralf9/SIGNALduinoAdv_FHEM/$SIGNALDUINOADV_COMMIT/$f" "$c"
+  cp "$c" "$SDADV/$f"
+done
+chmod -R u=rwX,go=rX "$SDADV"
+for f in FHEM/00_SIGNALduinoAdv.pm FHEM/lib/signalduino_protocols.pm FHEM/14_SD_WS.pm; do
+  cp "$SDADV/$f" "$PAY/fhem-dist/$f"
+done
+
 log "Starttest: FHEM mit der gebauten Perl-Laufzeit"
 T="$WORK/fhemtest"
 cp -a "$PAY/fhem-dist" "$T"
@@ -213,6 +228,8 @@ attr global statefile ./log/fhem.save
 attr global nofork 1
 attr global motd none
 define WEB FHEMWEB 18083
+define sdtest SIGNALduinoAdv none
+define wstest SD_WS SD_WS_33_1
 EOF
 ( cd "$T" && exec env -i PATH=/usr/bin:/bin "$PERL" fhem.pl test.cfg ) >"$WORK/fhemtest.log" 2>&1 &
 FPID=$!
@@ -226,6 +243,12 @@ done
 kill "$FPID" 2>/dev/null || true; wait "$FPID" 2>/dev/null || true
 if [ "$ok" != 1 ]; then tail -40 "$WORK/fhemtest.log"; die "FHEM startet nicht"; fi
 echo "  FHEMWEB antwortet mit HTTP 200"
+grep -q 'sdtest: device is none' "$WORK/fhemtest.log" ||
+  { tail -40 "$WORK/fhemtest.log"; die "SIGNALduinoAdv laesst sich nicht laden"; }
+if grep -E 'Cannot load module|Error:Modul.*deactivated|reload: Error' "$WORK/fhemtest.log"; then
+  die "FHEM-Modul laesst sich nicht laden"
+fi
+echo "  SIGNALduinoAdv und SD_WS geladen"
 
 # --- Add-on zusammenstellen -------------------------------------------------
 log "Stelle Add-on zusammen"
@@ -243,6 +266,7 @@ GLIBC_REQ=$(find "$PAY/perl" -type f \( -perm -u=x -o -name '*.so*' \) -exec obj
 cat >"$PAY/BUILDINFO" <<EOF
 Add-on:      $ADDON_VERSION
 FHEM:        $FHEM_VERSION
+SIGNALduinoAdv: $SIGNALDUINOADV_COMMIT
 Architektur: $ARCH
 Gebaut:      $(date -u '+%Y-%m-%d %H:%M UTC') auf $PRETTY_NAME
 Benoetigt:   $GLIBC_REQ (oder neuer)

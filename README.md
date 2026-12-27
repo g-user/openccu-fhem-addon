@@ -16,6 +16,10 @@ Enthaltene Perl-Module (zusätzlich zu den Perl-Kernmodulen):
 
 Die Abhängigkeiten von RPC::XML (unter anderem LWP, HTTP::Daemon) sind ebenfalls enthalten.
 
+Außerdem enthalten ist das FHEM-Modul
+[SIGNALduinoAdv](https://github.com/Ralf9/SIGNALduinoAdv_FHEM) von Ralf9 (GPL v3), siehe
+[SIGNALduino mit Firmware von Ralf9](#signalduino-mit-firmware-von-ralf9).
+
 ## Funktionsweise
 
 * Perl wird aus den Quellen mit dem festen Prefix `/usr/local/addons/fhem/perl` gebaut.
@@ -115,6 +119,32 @@ Das Installationsprotokoll liegt in `/usr/local/addons/fhem-install.log`.
   erscheinen als `/dev/ttyUSB*` oder `/dev/ttyACM*`. Die Standard-Konfiguration enthält deshalb
   bewusst kein `usb create`.
 
+### SIGNALduino mit Firmware von Ralf9
+
+Für die Advanced-Firmware von Ralf9 den Typ `SIGNALduinoAdv` statt `SIGNALduino` verwenden:
+
+```
+define sduino SIGNALduinoAdv /dev/serial/by-id/<Gerät>@57600
+```
+
+Das Add-on ersetzt außerdem das FHEM-Standardmodul `14_SD_WS.pm` durch die Version von Ralf9.
+Bei einer bestehenden Installation wird das Original vorher nach
+`/usr/local/addons/fhem/fhem/14_SD_WS.pm.orig` gesichert.
+
+Damit ein FHEM-`update` das Modul nicht wieder überschreibt, ist bei Neuinstallationen das
+folgende Attribut gesetzt. **Bei einer bestehenden Installation bitte einmal von Hand setzen**
+(einen schon vorhandenen Wert ergänzen, nicht ersetzen) und mit `save` speichern:
+
+```
+attr global exclude_from_update fhem.de.*:.*14_SD_WS.pm
+```
+
+Alle drei Dateien von Ralf9 werden in FHEM so aktualisiert:
+
+```
+update all https://raw.githubusercontent.com/Ralf9/SIGNALduinoAdv_FHEM/master/controls_ralf9_signalduino.txt
+```
+
 ### Kommandozeile (SSH)
 
 ```sh
@@ -127,7 +157,8 @@ Das Installationsprotokoll liegt in `/usr/local/addons/fhem-install.log`.
 
 * **Add-on neu installieren** (eine neuere `.tar.gz`): Ersetzt wird nur die Perl-Laufzeit
   samt Hilfsskripten. Die FHEM-Installation unter `/usr/local/addons/fhem/fhem` mit
-  Konfiguration, Logs und eigenen Modulen bleibt unverändert.
+  Konfiguration, Logs und eigenen Modulen bleibt unverändert. Ausnahme: Fehlende
+  Dateien von SIGNALduinoAdv werden ergänzt, `14_SD_WS.pm` wird durch die Version von Ralf9 ersetzt.
 * **FHEM selbst** wird wie gewohnt in FHEM mit `update` aktualisiert. Dafür braucht die CCU
   Internetzugang. Für den Betrieb ist er nicht nötig.
 

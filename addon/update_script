@@ -73,10 +73,31 @@ fi
 rm -rf "$ADDON_DIR/perl.old"
 
 # --- FHEM: nur bei Erstinstallation kopieren ----------------------------------
-# Ein bereits installiertes FHEM bleibt unangetastet (Konfiguration, Logs und
-# per FHEM-"update" aktualisierte Module bleiben erhalten).
+# Ein bereits installiertes FHEM bleibt erhalten (Konfiguration, Logs und per
+# FHEM-"update" aktualisierte Module). Ausnahme: die Dateien von SIGNALduinoAdv.
 if [ -f "$ADDON_DIR/fhem/fhem.pl" ]; then
   log "Bestehende FHEM-Installation in $ADDON_DIR/fhem bleibt erhalten."
+  # SIGNALduinoAdv nur nachruesten, wenn es fehlt; vorhandene Dateien nie ersetzen
+  for f in FHEM/lib/signalduino_protocols.pm FHEM/00_SIGNALduinoAdv.pm; do
+    [ -e "$ADDON_DIR/fhem/$f" ] && continue
+    if mkdir -p "$ADDON_DIR/fhem/FHEM/lib" && cp "$PAYLOAD/signalduinoadv/$f" "$ADDON_DIR/fhem/$f"; then
+      log "Ergaenzt: $f"
+    else
+      log "WARNUNG: $f konnte nicht ergaenzt werden."
+    fi
+  done
+  # 14_SD_WS.pm durch die Version von Ralf9 ersetzen (Original wird gesichert).
+  # Ist sie schon von Ralf9 (evtl. neuer, per FHEM-"update"), bleibt sie unveraendert.
+  SDWS=$ADDON_DIR/fhem/FHEM/14_SD_WS.pm
+  if head -1 "$SDWS" 2>/dev/null | grep -q Ralf9; then
+    log "14_SD_WS.pm ist bereits die Version von Ralf9."
+  elif { [ ! -e "$SDWS" ] || cp "$SDWS" "$ADDON_DIR/fhem/14_SD_WS.pm.orig"; } &&
+       cp "$PAYLOAD/signalduinoadv/FHEM/14_SD_WS.pm" "$SDWS.new" && mv -f "$SDWS.new" "$SDWS"; then
+    log "14_SD_WS.pm durch die Version von Ralf9 ersetzt (Original: fhem/14_SD_WS.pm.orig)."
+  else
+    rm -f "$SDWS.new"
+    log "WARNUNG: 14_SD_WS.pm konnte nicht ersetzt werden."
+  fi
 else
   log "Installiere FHEM nach $ADDON_DIR/fhem ..."
   cp -a "$PAYLOAD/fhem-dist" "$ADDON_DIR/fhem" || die "Kopieren von FHEM fehlgeschlagen."

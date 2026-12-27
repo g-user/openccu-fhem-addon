@@ -4,6 +4,8 @@
 # ist hier bewusst NICHT enthalten - es wuerde serielle Schnittstellen abfragen
 # und kann das Funkmodul der CCU (RPI-RF-MOD / HM-MOD-RPI-PCB) stoeren.
 
+# 14_SD_WS.pm stammt von Ralf9 (SIGNALduinoAdv), nicht durch die FHEM-Version ersetzen
+attr global exclude_from_update fhem.de.*:.*14_SD_WS.pm
 attr global logfile ./log/fhem-%Y-%m.log
 attr global modpath .
 attr global motd none
